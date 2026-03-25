@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>英文文献阅读翻译器（离线）</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>英文文献阅读翻译器（离线，无 API）</h1>
+      <p>支持 PDF / DOCX / TXT 上传翻译，并可导入你自己的词典。</p>
+
+      <section class="toolbox">
+        <div>
+          <label for="modelSelect">翻译方向</label>
+          <select id="modelSelect">
+            <option value="en-zh">英文 → 中文</option>
+            <option value="zh-en">中文 → 英文</option>
+            <option value="de-en">德文 → 英文</option>
+            <option value="fr-en">法文 → 英文</option>
+          </select>
+        </div>
+        <div>
+          <label for="preprocessMode">文本清洗</label>
+          <select id="preprocessMode">
+            <option value="normal">普通模式</option>
+            <option value="academic">学术模式（自动修复断词换行）</option>
+          </select>
+        </div>
+        <div>
+          <label for="savedGlossarySelect">已导入词典</label>
+          <select id="savedGlossarySelect">
+            <option value="">不使用</option>
+            {% for g in glossary_names %}
+            <option value="{{ g }}">{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="glossaryName">新词典名称</label>
+          <input id="glossaryName" type="text" placeholder="例如：医学术语2026" />
+        </div>
+        <div><label><input id="autoGlossary" type="checkbox" checked /> 自动使用本地词典（default.json / default_方向.json / auto_*.json）</label></div>
+        <div class="dict-upload-row">
+          <input id="glossaryFile" type="file" accept=".txt,.csv,.json" />
+          <button id="uploadGlossaryBtn">导入词典</button>
+          <button id="refreshGlossaryBtn">刷新词典列表</button>
+        </div>
+        <div class="glossary-block">
+          <label for="glossary">临时术语表（每行：source=target）</label>
+          <textarea id="glossary" rows="4" placeholder="large language model=大语言模型"></textarea>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md" />
+        <button id="uploadBtn">上传并翻译</button>
+        <button id="exportBtn" disabled>导出 PDF</button>
+        <button id="exportDocxBtn" disabled>导出 DOCX</button>
+        <button id="statsBtn" disabled>查看词频</button>
+      </div>
+
+      <div id="status" class="status"></div>
+      <pre id="statsPanel" class="stats hidden"></pre>
+
+      <section id="selectionBox" class="selection-box hidden">
+        <h3>划词翻译</h3>
+        <div class="selection-row">
+          <pre id="selectedText"></pre>
+          <button id="translateSelectionBtn">翻译选中内容</button>
+        </div>
+        <pre id="selectionTranslation" class="translation"></pre>
+      </section>
+
+      <section class="grid-header">
+        <div>原文</div>
+        <div>译文</div>
+      </section>
+      <section id="grid" class="grid"></section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
